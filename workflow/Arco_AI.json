@@ -1,0 +1,734 @@
+{
+  "name": "Arco_AI",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-capture",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4a68e04c-a9cd-49ef-be96-fb92682c2933",
+      "name": "Landing Page Form",
+      "webhookId": "ae51977c-8f23-487e-b5ce-8dd5ec8b28a6"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appjm6nqKeSewfzBd",
+          "mode": "list",
+          "cachedResultName": "Arco Ai",
+          "cachedResultUrl": "https://airtable.com/appjm6nqKeSewfzBd"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUwJaxI0iK8o5b6",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/appjm6nqKeSewfzBd/tblUwJaxI0iK8o5b6"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "NEW",
+            "Name": "={{ $json.body.name }}",
+            "Email": "={{ $json.body.email }}",
+            "Company": "={{ $json.body.company }}",
+            "Message": "={{ $json.body.message }}",
+            "Created At": "={{ $now }}",
+            "Lead Score": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "NEW",
+                  "value": "NEW"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Type",
+              "displayName": "Lead Type",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "hot",
+                  "value": "hot"
+                },
+                {
+                  "name": "warm",
+                  "value": "warm"
+                },
+                {
+                  "name": "cold",
+                  "value": "cold"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "cfb1f2eb-3509-4d02-8b6c-c2091e84c1b7",
+      "name": "Save Information",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "MktzuxgkszE1HrFa",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "your_api"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a B2B sales expert. Your job is to accurately qualify leads based on their information.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Analyze the following lead and respond ONLY with valid JSON. Do not include any extra text.\\n\\n{\\n  \\\"score\\\": number (0-100),\\n  \\\"type\\\": \\\"hot | warm | cold\\\",\\n  \\\"intent\\\": \\\"string\\\",\\n  \\\"summary\\\": \\\"string\\\"\\n}\\n\\nIf you cannot comply, return {}.\\n\\nLead:\\nName: {{ $json.fields.Name }}\\nCompany: {{ $json.fields.Company }}\\nMessage: {{ $json.fields.Message }}\"\n    }\n  ],\n  \"temperature\": 0.3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "0d622841-42a5-4604-851b-e786fd5efb7b",
+      "name": "AI Lead Analysis"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json.choices[0].message.content;\n\nreturn [\n  {\n    json: JSON.parse(response)\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "198984e6-c6d7-4360-8f9d-c7c4c7b9c5fa",
+      "name": "Parse Response"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apollo.io/v1/people/match",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Api-Key",
+              "value": "your_api"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $('Landing Page Form').item.json.body.email }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        0
+      ],
+      "id": "ab216870-3a39-49d5-8c99-530d46e26100",
+      "name": "Lead Enrichment",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const email = $('Landing Page Form').item.json.body.email;\n\nlet domain = \"\";\nif (email && email.includes(\"@\")) {\n  domain = email.split(\"@\")[1];\n}\n\nreturn {\n  ...$json,\n  domain: domain\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "5c7273ce-20c0-475b-ab31-83f9d6f684b7",
+      "name": "Email Domain"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "your_api"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a senior B2B sales analyst. Your job is to refine, enrich, and validate lead qualification using all available data. You think critically, avoid optimism bias, and make realistic business judgments.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Analyze the following lead using:\\n1. Original lead data\\n2. Previous AI analysis\\n3. Domain-based inference\\n\\nRespond ONLY with valid JSON. Do not include any extra text.\\n\\n{\\n  \\\"estimated_company\\\": \\\"string\\\",\\n  \\\"estimated_industry\\\": \\\"string\\\",\\n  \\\"estimated_size\\\": \\\"small | medium | large\\\",\\n  \\\"decision_maker_probability\\\": number (0-100),\\n  \\\"lead_quality\\\": \\\"high | medium | low\\\",\\n  \\\"final_score\\\": number (0-100),\\n  \\\"reasoning\\\": \\\"string\\\",\\n  \\\"recommended_action\\\": \\\"call | email | nurture\\\"\\n}\\n\\nIf you cannot comply, return {}.\\n\\n---\\n\\nOriginal Data:\\nName: {{ $('Landing Page Form').item.json.body.name }}\\nEmail: {{ $('Landing Page Form').item.json.body.email }}\\nDomain: {{ $json.domain }}\\nMessage: {{ $('Landing Page Form').item.json.body.message }}\\n\\nPrevious AI Analysis:\\nInitial Score: {{ $('Parse Response').item.json.score }}\\nLead Type: {{ $('Parse Response').item.json.type }}\\nIntent: {{ $('Parse Response').item.json.intent }}\\n\\n---\\n\\nRules:\\n- Use the previous AI analysis as a baseline, but refine or correct it if necessary\\n- If the domain is corporate, assume a real company\\n- If the email is from a free provider (gmail, yahoo, etc.), reduce confidence\\n- Infer company and industry from the domain if possible\\n- Estimate company size realistically\\n- Detect buying intent from the message\\n- Be critical and realistic, not optimistic\\n- Ensure the final_score reflects a refined evaluation of the lead\"\n    }\n  ],\n  \"temperature\": 0.3\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1232,
+        0
+      ],
+      "id": "b87e7f7c-0ba6-47aa-9950-39108f076d83",
+      "name": "AI Enrichment Analysis"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json.choices[0].message.content;\n\nreturn [\n  {\n    json: JSON.parse(response)\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "id": "5669f2da-73a4-471a-85ae-b98e7257babf",
+      "name": "Parse Response1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.recommended_action }}",
+                    "rightValue": "call",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7ca6f6ca-5a7b-4c5b-a712-843107e983b7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b8abb131-4046-4bb8-8da4-e07527c58d63",
+                    "leftValue": "={{ $json.recommended_action }}",
+                    "rightValue": "email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "8bf0e9d6-0727-4376-a8bb-99b76e5823db",
+                    "leftValue": "={{ $json.recommended_action }}",
+                    "rightValue": "nurture",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        0
+      ],
+      "id": "a7b99156-11c9-4f6c-b2f8-dd0b32692f17",
+      "name": "Lead Decision"
+    },
+    {
+      "parameters": {
+        "sendTo": "aocorporations@gmail.com",
+        "subject": "Quick chat about your sales automation",
+        "emailType": "text",
+        "message": "=Hi {{ $('Landing Page Form').item.json.body.name }},\n\nI saw you're interested in improving your sales process, especially around {{ $('Parse Response').item.json.intent }}.\n\nThis is exactly what we help with.\n\nWould you be open to a quick 15-minute call this week?\n\nYou can book directly here:\nhttps://calendly.com/your-link\n\nBest,  \nSteve",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1904,
+        -112
+      ],
+      "id": "72669e16-1fab-4d69-bf3f-e7e7eddb54d5",
+      "name": "Hot LEAD Email",
+      "webhookId": "a4710bf8-bc86-4762-985d-888c16233f52",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6aSXCwdwsLvGPMRm",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0AQP0D8BGW",
+          "mode": "list",
+          "cachedResultName": "hot-leads"
+        },
+        "text": "=🔥 NEW HOT LEAD  Name: {{ $('Landing Page Form').item.json.body.name }} Email: {{ $('Landing Page Form').item.json.body.email }} Company: {{ $('Landing Page Form').item.json.body.company }} Score: {{ $('Parse Response1').item.json.final_score }}  Intent: {{ $('Parse Response').item.json.intent }} → Act fast 🚀",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        2096,
+        -128
+      ],
+      "id": "dc09bba4-f5f3-487a-a9d9-ec4db4ba712a",
+      "name": "Notification",
+      "webhookId": "c76743f4-29fc-430c-b647-b168e528952a",
+      "credentials": {
+        "slackApi": {
+          "id": "lD8fMVQgRJwbDHft",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "aocorporations@gmail.com",
+        "subject": "About your interest in automation",
+        "emailType": "text",
+        "message": "=Hi {{ $('Landing Page Form').item.json.body.name }},\n\nI came across your message about {{ $('Parse Response').item.json.intent }}.\n\nThere are a few interesting ways to approach this depending on your setup.\n\nIf you're curious, I’d be happy to share some ideas.\n\nLet me know 👍",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1904,
+        48
+      ],
+      "id": "3c5d7ad4-1634-400b-aa9c-1b3249b891b4",
+      "name": "Warm LEAD Email",
+      "webhookId": "0ac1a15b-4a93-4b72-82e5-0d36883888d7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6aSXCwdwsLvGPMRm",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        240
+      ],
+      "id": "9aa20e91-4132-4477-8220-8997f4e8d3b5",
+      "name": "Wait 1 day",
+      "webhookId": "81261fd9-a571-45b4-927d-2b4e6007b3d8"
+    },
+    {
+      "parameters": {
+        "sendTo": "aocorporations@gmail.com",
+        "subject": "A quick idea about your sales process",
+        "emailType": "text",
+        "message": "=Hi {{ $('Landing Page Form').item.json.body.name }},\n\nI was thinking about your message regarding {{ $('Parse Response').item.json.intent }}, and there’s something I see quite often.\n\nMany teams try to improve sales by adding more tools or people, but the real bottleneck is usually in how leads are handled in the first few minutes.\n\nA small change in how leads are captured, qualified, and followed up can make a big difference — sometimes even doubling response rates.\n\nNot saying this is your case, but it might be worth looking into.\n\nIf you ever want to exchange ideas, I’m happy to share a few approaches that have worked well.\n\nBest,  \nSteve",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2112,
+        240
+      ],
+      "id": "335ed5cd-e774-42a0-a63c-0f3685b2c6db",
+      "name": "Value Email",
+      "webhookId": "04f08732-69d9-4f9f-b70d-73206f078eb6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6aSXCwdwsLvGPMRm",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2336,
+        240
+      ],
+      "id": "338a4091-9ed1-4c3e-97f9-022abf0dc12a",
+      "name": "Wait 2 days",
+      "webhookId": "ad7628b6-2d29-4431-9a81-d3842f376123"
+    },
+    {
+      "parameters": {
+        "sendTo": "aocorporations@gmail.com",
+        "subject": "Something you might find interesting",
+        "emailType": "text",
+        "message": "=Hi {{ $('Landing Page Form').item.json.body.name }},\n\nI recently worked on a similar case where a team wanted to improve how they handled incoming leads.\n\nThey already had decent traffic, but responses were inconsistent and follow-ups were manual.\n\nBy restructuring the process and adding some automation + lead qualification, they were able to:\n\n- Respond faster to high-intent leads  \n- Filter out low-quality ones automatically  \n- Focus only on the opportunities that mattered  \n\nThe interesting part is that the biggest improvement didn’t come from more leads, but from handling existing ones better.\n\nYour message reminded me a bit of that situation.\n\nIf you're exploring something similar, I’d be glad to share what was done in more detail.\n\nBest,  \nSteve",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2544,
+        240
+      ],
+      "id": "d15cd33e-834a-423d-8688-aca875dd4552",
+      "name": "Case Email",
+      "webhookId": "fae5a045-d1ab-4f6c-ba8e-c6ac769ac90b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "6aSXCwdwsLvGPMRm",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Landing Page Form": {
+      "main": [
+        [
+          {
+            "node": "Save Information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Information": {
+      "main": [
+        [
+          {
+            "node": "AI Lead Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Lead Analysis": {
+      "main": [
+        [
+          {
+            "node": "Parse Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Response": {
+      "main": [
+        [
+          {
+            "node": "Lead Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Enrichment": {
+      "main": [
+        [
+          {
+            "node": "Email Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Domain": {
+      "main": [
+        [
+          {
+            "node": "AI Enrichment Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Enrichment Analysis": {
+      "main": [
+        [
+          {
+            "node": "Parse Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Response1": {
+      "main": [
+        [
+          {
+            "node": "Lead Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Decision": {
+      "main": [
+        [
+          {
+            "node": "Hot LEAD Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warm LEAD Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 1 day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hot LEAD Email": {
+      "main": [
+        [
+          {
+            "node": "Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1 day": {
+      "main": [
+        [
+          {
+            "node": "Value Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Value Email": {
+      "main": [
+        [
+          {
+            "node": "Wait 2 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2 days": {
+      "main": [
+        [
+          {
+            "node": "Case Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5f6f72b0-65b0-43e5-8aa6-afc21c236536",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d1c6dd9e772e2acc0c2f5e585548576a83bb4216255329b02a3bb17e0bca0159"
+  },
+  "id": "8oIPkRWaWajEbZU2",
+  "tags": []
+}
